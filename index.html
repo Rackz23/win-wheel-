@@ -1,0 +1,143 @@
+section 1 html 
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎟️ Winner Drop — Ticket Checker</title>
+  <style>
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background-color: #ffffff;
+      color: #111;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      width: 100%;
+      max-width: 420px;
+    }
+    h1 {
+      font-size: 26px;
+      margin-bottom: 8px;
+      color: #0b1535;
+    }
+    p.desc {
+      color: #444;
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+    .ticket-box {
+      background: #f8fafc;
+      padding: 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .ticket-id {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 10px 0;
+      color: #111827;
+    }
+    .btn {
+      background: linear-gradient(135deg, #06c, #00e5a8);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      font-size: 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 0.4rem;
+      font-weight: 600;
+    }
+    .btn.secondary {
+      background: #f1f5f9;
+      color: #333;
+    }
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎟️ Winner Drop</h1>
+    <p class="desc">You may already be today's lucky winner. Check your ticket now!</p>
+
+    <div class="ticket-box">
+      <div>Your Ticket:</div>
+      <div id="ticket" class="ticket-id">WIN-XXXXXXX</div>
+      <button class="btn" id="checkBtn">Check Now</button>
+      <button class="btn secondary" id="newBtn">New Ticket</button>
+      <div id="result" class="result"></div>
+    </div>
+
+    <p style="font-size: 14px; color: #555;">Winners receive <strong>3 free spins</strong>. Everyone gets at least <strong>1 spin</strong> on the wheel.</p>
+  </div>
+
+  <script>
+    function generateTicket() {
+      const random = Math.floor(Math.random() * 9000000) + 1000000;
+      return `WIN-${random}`;
+    }
+
+    function loadTicket() {
+      const stored = localStorage.getItem('ticket');
+      const ticket = stored || generateTicket();
+      localStorage.setItem('ticket', ticket);
+      document.getElementById('ticket').textContent = ticket;
+    }
+
+    function checkTicket() {
+      const ticket = localStorage.getItem('ticket');
+      const alreadyChecked = localStorage.getItem(ticket);
+
+      if (alreadyChecked) {
+        document.getElementById('result').textContent = alreadyChecked;
+        return;
+      }
+
+      const isWinner = Math.random() < 0.3; // 30% win chance
+      let message = '';
+
+      if (isWinner) {
+        message = `🎉 Ticket ${ticket} is a WINNER! You get 3 free spins.`;
+        localStorage.setItem('spins', 3);
+      } else {
+        message = `😢 Ticket ${ticket} did not win this time. Try again tomorrow.`;
+        localStorage.setItem('spins', 1);
+      }
+
+      localStorage.setItem(ticket, message);
+      document.getElementById('result').textContent = message;
+    }
+
+    function newTicket() {
+      const newTicket = generateTicket();
+      localStorage.setItem('ticket', newTicket);
+      document.getElementById('ticket').textContent = newTicket;
+      document.getElementById('result').textContent = '';
+      localStorage.removeItem(newTicket);
+      localStorage.setItem('spins', 0);
+    }
+
+    document.getElementById('checkBtn').addEventListener('click', checkTicket);
+    document.getElementById('newBtn').addEventListener('click', newTicket);
+    loadTicket();
+  </script>
+</body>
+</html>
